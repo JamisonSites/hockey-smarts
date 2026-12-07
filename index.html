@@ -25,7 +25,7 @@ h1{font-size:clamp(34px,6vw,52px);text-wrap:balance}h2{font-size:32px;margin-bot
 .sp{flex:1}button.sb{color:#fff;border:2px solid rgba(255,255,255,.5);min-height:40px;padding:2px 12px;cursor:pointer}
 .ov{position:fixed;inset:0;background:rgba(5,15,22,.55);z-index:20;display:grid;place-items:center;padding:14px}.ov .card{width:min(460px,100%);max-height:90vh;overflow:auto}.ov table td{padding:6px}.chip{font-weight:600;font-size:15px}
 .sb{font-family:"Saira Condensed";font-size:22px;font-weight:800;background:rgba(0,0,0,.28);padding:1px 10px;border-radius:8px;white-space:nowrap}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;font-weight:700}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;font-weight:700}
 button:focus-visible,input:focus-visible,textarea:focus-visible,svg:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .b1{background:var(--blue);color:#fff}.b2{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 input,textarea{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card);color:var(--ink);min-height:44px}
@@ -56,8 +56,8 @@ td small{display:block;color:var(--mut)}
 .tbar{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.tbar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left}
 .say{font-weight:700;font-size:19px;margin:6px 0 10px;min-height:1.6em}
 .stage{position:relative;background:#cfe0ea;border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#gs{display:block;width:100%;aspect-ratio:208/93;height:auto;cursor:crosshair}
-.port #gs{aspect-ratio:auto;height:min(62vh,620px)}
+#gs{display:block;width:100%;aspect-ratio:208/93;height:auto;max-height:calc(100svh - 150px);min-height:220px;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+.port #gs{aspect-ratio:auto;height:min(62svh,620px);max-height:none}
 .hint{font-size:14px;color:var(--mut);margin:8px 0}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .res{margin-top:12px;border-width:3px}.res.good{border-color:var(--ok)}.res.miss{border-color:var(--bad)}
@@ -68,7 +68,7 @@ g.tk text{fill:#fff;text-anchor:middle;font-family:"Saira Condensed",sans-serif;
 .q{font-size:21px;font-weight:700;margin:12px 0}
 .ans{display:grid;gap:10px}.ans button{background:var(--card);color:var(--ink);border:2px solid var(--line);text-align:left;font-size:17px}
 .ans button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}.ans button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
-.pov{max-width:820px}.hit{cursor:pointer;outline:none}.hit circle{fill:transparent}.hit:hover circle,.hit:focus-visible circle{fill:rgba(242,183,5,.18);stroke:#f2b705;stroke-width:2.5}.pov svg{width:100%;height:auto;display:block;border-radius:14px}#gDec,.res{scroll-margin-top:70px}
+.pov{max-width:820px}.hit{cursor:pointer;outline:none}.hit circle{fill:transparent}.hit:hover circle,.hit:focus-visible circle{fill:rgba(242,183,5,.18);stroke:#f2b705;stroke-width:2.5}.pov svg{width:100%;height:auto;display:block;border-radius:14px}#gDec,.res,#vplay{scroll-margin-top:70px}
 #dstage svg{width:100%;height:auto;display:block;border-radius:14px;max-height:46vh}
 .done{max-width:640px;margin:0 auto;text-align:center}.big{font-family:"Saira Condensed";font-weight:800;font-size:clamp(56px,14vw,96px);line-height:1;color:var(--red)}
 .codebox{background:var(--bg);border-radius:14px;padding:14px;margin:16px 0}.codebox code{display:block;font-size:20px;font-weight:700;margin:6px 0 10px;overflow-wrap:anywhere}
@@ -76,6 +76,8 @@ g.tk text{fill:#fff;text-anchor:middle;font-family:"Saira Condensed",sans-serif;
 footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px) 40px;color:var(--mut);font-size:14px}
 @media(max-width:760px){.game{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:14px}}
+@media(max-width:380px){.chip{display:none}.brand{font-size:23px}.top .in{flex-wrap:nowrap}}
+@media(max-height:500px) and (orientation:landscape){.top{position:static}.hud .disp{font-size:18px}.say{font-size:16px;margin:2px 0 6px;min-height:0}.tbar{margin:4px 0}#gs{max-height:calc(100svh - 108px)}#vplay{padding-top:8px;scroll-margin-top:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <header class="top"><div class="in"><button class="brand" id="toHome">HOCKEY SMARTS</button><span class="pill">12U</span><span class="sp"></span><span class="chip" id="hName"></span><button class="sb" id="hTot" aria-haspopup="dialog" title="My best scores and score code">0</button></div></header>
@@ -138,6 +140,17 @@ footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px) 40px;color:var(
 </section>
 </div>
 
+<section id="vcoach" class="view band">
+  <h2>Coach's page</h2>
+  <div class="card"><p>Paste score codes from parents here, one per line or all at once. Each player keeps their best score in every mode. This list is saved on this device only, so use the same phone or computer each time.</p>
+  <textarea id="cCodes" rows="5" style="width:100%" placeholder="MAX9-46-0-0-0-CQ-1K-0-0-ABCD"></textarea>
+  <div class="row" style="margin-top:8px"><button class="b1" id="cAdd">Add codes</button><span class="note" id="cMsg"></span></div></div>
+  <div class="card" style="margin-top:14px"><h3>Team board</h3><div id="cBoard"></div>
+  <div class="row" style="margin-top:10px"><button class="b2" id="cCopy">Copy board for the team page</button><button class="b2" id="cText">Copy as a text list</button><span class="note" id="cCopyMsg"></span></div>
+  <p class="note">To show this board to the team inside the game, send the copied board to Claude in your Hockey Smarts project. The text list is handy for a team email.</p></div>
+  <p><button class="b2" id="cHome">Back to the game</button></p>
+</section>
+
 <section id="vplay" class="view band">
   <div class="hud"><span class="rp" id="gRole">C</span><b class="disp" id="gTitle"></b><span class="sp"></span><span class="score" id="gLives" title="Pucks left" hidden></span><span class="score">Score <span id="gScore">0</span></span><button class="b2" id="gQuit">Quit</button></div>
   <div class="tbar"><i id="gBar"></i></div>
@@ -188,7 +201,8 @@ const MODE={play:'Play the Shift',off:'Line Judge',ice:'Icing Call',skl:'Skills 
 const ROLES=['C','LW','RW','LD','RD'];
 const RN={C:'Center',LW:'Left Wing',RW:'Right Wing',LD:'Left Defense',RD:'Right Defense'};
 const RD_={C:'Takes faceoffs, helps everywhere',LW:'Left side forward',RW:'Right side forward',LD:'Left side defense',RD:'Right side defense'};
-const SNAP=[];
+const SNAP_RAW=[];/* team board posted by the coach: [name, best scores...] */
+const SNAP=SNAP_RAW.map(a=>{const b=a.slice(1);return{name:a[0],b,total:b.reduce((x,y)=>x+y,0)}}).sort((x,y)=>y.total-x.total);
 let S={name:'',best:{play:0,off:0,ice:0,skl:0,brk:0,fck:0,bck:0,cont:0}};
 try{const v=JSON.parse(localStorage.getItem('rinksmarts12u')||'null');if(v&&typeof v==='object')S={name:String(v.name||''),best:{...S.best,...(v.best||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem('rinksmarts12u',JSON.stringify(S))}catch(e){}};
@@ -351,7 +365,9 @@ function nextSit(){
   G.fromM={};for(const r of ROLES)if(r!==G.role)G.fromM[r]=G.p[r].slice();
   G.fromO=G.p.o.map(a=>a.slice());G.toO=s.opp.map(([x,y])=>[x+R(-1.5,1.5),y+R(-1.5,1.5)]);
   G.path=[G.p.puck.slice(),...s.puck];G.tgt=G.p.me.slice();
+  {const xs=[...G.path.map(p=>p[0]),...s.opp.map(p=>p[0]),...ROLES.filter(r=>r!==G.role).map(r=>s.mates[r][0]),G.p.me[0]];const a=Math.min(...xs)-8,b=Math.max(...xs)+8;G.camL=clamp(b-a,124,208);G.camC=clamp((a+b)/2,G.camL/2-4,204-G.camL/2)}
   $('#gZ').innerHTML='';$('#gRes').hidden=true;$('#gDec').hidden=true;$('#gStage').hidden=false;$('.legend').hidden=false;
+  $('#vplay').scrollIntoView({block:'start'});
   $('#gTitle').textContent=`${G.mode==='cont'?`Play ${G.i+1}`:`${G.mode!=='play'?'Rep ':''}${G.i+1} of ${G.sits.length}`}: ${tx(s.t,s.m)}`;$('#gSay').textContent=tx(s.say,s.m);
 }
 function along(pts,f){
@@ -382,7 +398,7 @@ function draw(dt){
   G.p.o.forEach((p,i)=>place('o'+i,p));place('ga',G.p.ga);place('gb',G.p.gb);
   for(const r of ROLES)if(r!==G.role)place(r,G.p[r]);
   place('me',G.p.me);place('tg',G.tgt);G.el.tg.style.display=G.phase==='dec'?'none':'';place('puck',G.p.puck);
-  if(G.port){const c=clamp((G.p.puck[0]+G.p.me[0])/2,62,138);G.cam+=(c-G.cam)*Math.min(1,dt*3||1);gs.setAttribute('viewBox',`-4 ${(200-G.cam-62).toFixed(2)} 93 124`)}
+  if(G.port){const L=G.camL||124;G.cam+=((G.camC||100)-G.cam)*Math.min(1,dt*3||1);G.cl=(G.cl||L)+(L-(G.cl||L))*Math.min(1,dt*3||1);gs.setAttribute('viewBox',`-4 ${(200-G.cam-G.cl/2).toFixed(2)} 93 ${G.cl.toFixed(2)}`)}
 }
 function drawZones(){
   const zs=zonesOf(G.s,G.role);
@@ -469,7 +485,7 @@ function startDec(){
   $('#dcPov').innerHTML=pov(false);
   $('#dcQ').textContent=dc.act==='shoot'?'Tap a teammate to pass or tap the net to shoot.':'Tap a teammate to pass or tap the arrow to skate it.';
   $('#gDec').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});
-  const t0=G.dc.t0;const tick=now=>{const c=G&&G.dc;if(!c||!c.live||c.t0!==t0)return;const t=(now-t0)/1000;$('#gBar').style.transform=`scaleX(${Math.max(0,1-t/DT)})`;if(t>=DT)return decide(-1);requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const id=G.dc.id=Math.random();const tick=now=>{const c=G&&G.dc;if(!c||!c.live||c.id!==id)return;const t=(now-c.t0)/1000;$('#gBar').style.transform=`scaleX(${Math.max(0,1-t/DT)})`;if(t>=DT)return decide(-1);requestAnimationFrame(tick)};requestAnimationFrame(tick);
 }
 function pov(reveal){
   const c=G.dc,F=150,h=10,hor=58,BK=14;
@@ -659,6 +675,10 @@ $('#xCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code());$(
 $('#xAgain').onclick=()=>{if((last==='play'||last in ADV)&&G)startGame(G.role,last);else if(last)startDrill(last)};
 $('#xHome').onclick=goHome;$('#toHome').onclick=()=>{if(G)G.done=true;if(D)D.live=false;goHome()};
 
+/* ---------- pause clocks when the app is hidden ---------- */
+let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=performance.now();return}if(!hidAt)return;const d=performance.now()-hidAt;hidAt=0;
+  if(G&&!G.done){G.t0+=d;if(G.dc&&G.dc.live){G.dc.t0+=d}}if(D&&D.live)D.t0+=d});
+
 /* ---------- my scores popup ---------- */
 function openMine(){
   $('#myRows').innerHTML=KEYS.map(k=>`<tr><td>${MODE[k]}</td><td class="n"><b>${+S.best[k]||0}</b></td></tr>`).join('')+`<tr><td><b>Total</b></td><td class="n"><b>${total()}</b></td></tr>`;
@@ -671,6 +691,26 @@ $('#hTot').onclick=openMine;$('#myClose').onclick=closeMine;
 $('#myOv').addEventListener('click',e=>{if(e.target.id==='myOv')closeMine()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#myOv').hidden)closeMine()});
 $('#myCopy').onclick=async()=>{const b=$('#myCopy');try{await navigator.clipboard.writeText(code());b.textContent='Copied!'}catch(e){const r=document.createRange();r.selectNodeContents($('#myCode'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);b.textContent='Selected, now copy it'}setTimeout(()=>b.textContent='Copy code',2500)};
+
+/* ---------- coach's page (#coach) ---------- */
+let CB=[];try{CB=JSON.parse(localStorage.getItem('hockeysmarts-coach')||'[]').filter(r=>r&&typeof r.name==='string'&&Array.isArray(r.b))}catch(e){CB=[]}
+const saveCB=()=>{try{localStorage.setItem('hockeysmarts-coach',JSON.stringify(CB))}catch(e){}};
+function renderCoach(){
+  CB.sort((a,b)=>b.total-a.total);
+  $('#cBoard').innerHTML=CB.length?`<table><thead><tr><th class="n">#</th><th>Player</th><th class="n">Total</th><th></th></tr></thead><tbody>${CB.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r.name)}<small>${KEYS.map((k,j)=>`${MODE[k]} ${esc(r.b[j]||0)}`).join(' \u00b7 ')}</small></td><td class="n"><b>${esc(r.total)}</b></td><td class="n"><button class="b2" data-cdel="${i}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p>No players yet. Paste some score codes above.</p>';
+}
+$('#cAdd').onclick=()=>{const toks=$('#cCodes').value.split(/[\s,;]+/).filter(Boolean);let ok=0;const bad=[];
+  for(const t of toks){const p=parseCode(t);if(!p){bad.push(t);continue}const cur=CB.find(r=>r.name===p.name);
+    if(cur){cur.b=p.b.map((v,i)=>Math.max(v,+cur.b[i]||0));cur.total=cur.b.reduce((a,c)=>a+c,0)}else CB.push({name:p.name,b:p.b,total:p.b.reduce((a,c)=>a+c,0)});ok++}
+  saveCB();renderCoach();$('#cCodes').value=bad.join('\n');
+  $('#cMsg').textContent=`Added ${ok}.`+(bad.length?` ${bad.length} code${bad.length>1?'s':''} didn\u2019t check out and ${bad.length>1?'are':'is'} still in the box. Check for typos.`:'')};
+$('#cBoard').addEventListener('click',e=>{const b=e.target.closest('[data-cdel]');if(!b)return;CB.sort((a,b)=>b.total-a.total);CB.splice(+b.dataset.cdel,1);saveCB();renderCoach()});
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);$('#cCopyMsg').textContent='Copied!'}catch(e){$('#cCodes').value=t;$('#cCodes').select();$('#cCopyMsg').textContent='It\u2019s in the box above. Select it and copy.'}setTimeout(()=>$('#cCopyMsg').textContent='',4000)}
+$('#cCopy').onclick=()=>copyTxt('Hockey Smarts team board: '+JSON.stringify(CB.map(r=>[r.name,...r.b])));
+$('#cText').onclick=()=>copyTxt(CB.map((r,i)=>`${i+1}. ${r.name}  ${r.total}`).join('\n'));
+$('#cHome').onclick=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}goHome()};
+function route(){if(location.hash==='#coach'){$('#myOv').hidden=true;renderCoach();if(G)G.done=true;if(D)D.live=false;show('vcoach')}}
+addEventListener('hashchange',route);
 
 /* ---------- home ---------- */
 function show(id){for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id===id);scrollTo(0,0)}
@@ -738,7 +778,7 @@ $('#addCodes').onclick=async()=>{
     err=>{clearTimeout(tm);boardErr='The team board is unavailable right now.';if(rows===null)rows=[];renderBoard()});
 })();
 
-hero();renderHome();
+hero();renderHome();route();
 }
 </script>
 </body></html>
