@@ -22,7 +22,8 @@ h1{font-size:clamp(34px,6vw,52px);text-wrap:balance}h2{font-size:32px;margin-bot
 .top .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px max(4vw,14px);flex-wrap:wrap}
 .brand{font-family:"Saira Condensed";font-weight:800;font-size:27px;background:none;color:#fff;padding:0;min-height:0}
 .pill{background:#fff;color:var(--red);font-weight:700;border-radius:99px;padding:0 9px;font-size:14px}
-.sp{flex:1}.chip{font-weight:600;font-size:15px}
+.sp{flex:1}button.sb{color:#fff;border:2px solid rgba(255,255,255,.5);min-height:40px;padding:2px 12px;cursor:pointer}
+.ov{position:fixed;inset:0;background:rgba(5,15,22,.55);z-index:20;display:grid;place-items:center;padding:14px}.ov .card{width:min(460px,100%);max-height:90vh;overflow:auto}.ov table td{padding:6px}.chip{font-weight:600;font-size:15px}
 .sb{font-family:"Saira Condensed";font-size:22px;font-weight:800;background:rgba(0,0,0,.28);padding:1px 10px;border-radius:8px;white-space:nowrap}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;font-weight:700}
 button:focus-visible,input:focus-visible,textarea:focus-visible,svg:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -77,7 +78,7 @@ footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px) 40px;color:var(
 @media(max-width:600px){table{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<header class="top"><div class="in"><button class="brand" id="toHome">HOCKEY SMARTS</button><span class="pill">12U</span><span class="sp"></span><span class="chip" id="hName"></span><span class="sb" id="hTot">0</span></div></header>
+<header class="top"><div class="in"><button class="brand" id="toHome">HOCKEY SMARTS</button><span class="pill">12U</span><span class="sp"></span><span class="chip" id="hName"></span><button class="sb" id="hTot" aria-haspopup="dialog" title="My best scores and score code">0</button></div></header>
 
 <main>
 <div id="vhome" class="view on">
@@ -165,6 +166,9 @@ footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px) 40px;color:var(
   </div>
 </section>
 </main>
+<div class="ov" id="myOv" hidden role="dialog" aria-modal="true" aria-labelledby="myT"><div class="card"><div class="rhead"><h3 id="myT">My best scores</h3><span class="sp"></span><button class="b2" id="myClose">Close</button></div>
+<table><tbody id="myRows"></tbody></table><p><b id="myRank"></b></p>
+<div class="codebox"><div>My score code</div><code id="myCode"></code><button class="b2" id="myCopy">Copy code</button><p class="note">Have a parent send this code to your coach to get on the team board. It always has your latest best scores.</p></div></div></div>
 <footer>No chat, no messages, no profiles. Your name and best scores stay on this device, and only reach the team board when your coach adds your score code.</footer>
 
 <script>
@@ -654,6 +658,19 @@ function finish(k,score){
 $('#xCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code());$('#xCopy').textContent='Copied!'}catch(e){const r=document.createRange();r.selectNodeContents($('#xCode'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#xCopy').textContent='Selected, now copy it'}setTimeout(()=>$('#xCopy').textContent='Copy code',2500)};
 $('#xAgain').onclick=()=>{if((last==='play'||last in ADV)&&G)startGame(G.role,last);else if(last)startDrill(last)};
 $('#xHome').onclick=goHome;$('#toHome').onclick=()=>{if(G)G.done=true;if(D)D.live=false;goHome()};
+
+/* ---------- my scores popup ---------- */
+function openMine(){
+  $('#myRows').innerHTML=KEYS.map(k=>`<tr><td>${MODE[k]}</td><td class="n"><b>${+S.best[k]||0}</b></td></tr>`).join('')+`<tr><td><b>Total</b></td><td class="n"><b>${total()}</b></td></tr>`;
+  $('#myRank').textContent=`Rank: ${rank(total())}`;
+  $('#myCode').textContent=S.name?code():'Add your player name on the home screen to get a code.';$('#myCopy').hidden=!S.name;
+  $('#myOv').hidden=false;$('#myClose').focus();
+}
+const closeMine=()=>{$('#myOv').hidden=true;$('#hTot').focus()};
+$('#hTot').onclick=openMine;$('#myClose').onclick=closeMine;
+$('#myOv').addEventListener('click',e=>{if(e.target.id==='myOv')closeMine()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#myOv').hidden)closeMine()});
+$('#myCopy').onclick=async()=>{const b=$('#myCopy');try{await navigator.clipboard.writeText(code());b.textContent='Copied!'}catch(e){const r=document.createRange();r.selectNodeContents($('#myCode'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);b.textContent='Selected, now copy it'}setTimeout(()=>b.textContent='Copy code',2500)};
 
 /* ---------- home ---------- */
 function show(id){for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id===id);scrollTo(0,0)}
