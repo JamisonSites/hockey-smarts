@@ -444,13 +444,13 @@ function showLives(){$('#gLives').textContent='Pucks '+'\u25cf'.repeat(Math.max(
 function loseLife(){if(G.mode!=='cont')return;G.lives--;showLives()}
 function nextLabel(){return G.mode==='cont'?(G.lives>0?'Next play':'See my score'):G.i+1>=G.sits.length?'See my score':'Next play'}
 function endGame(){G.done=true;finish(G.mode,G.score)}
-function commit(){if(!G||G.phase!=='live')return;const tt=(performance.now()-G.t0)/1000-PRE;if(tt<0)return;G.pick=G.tgt.slice();G.p.me=G.pick.slice();G.ct=tt;judge()}
+function commit(){if(!G||G.phase!=='live')return;const tt=Math.max(0,(performance.now()-G.t0)/1000-PRE);G.pick=G.tgt.slice();G.p.me=G.pick.slice();G.ct=tt;judge()}
 function setT(e){
-  if(!G||G.phase!=='live'||(performance.now()-G.t0)/1000<PRE)return;const pt=gs.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  if(!G||G.phase!=='live')return;const pt=gs.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
   const q=pt.matrixTransform(gs.getScreenCTM().inverse());const g=G.port?[200-q.y,q.x]:[q.x,q.y];
   G.tgt=[clamp(g[0],3,197),clamp(g[1],3,82)];
 }
-gs.addEventListener('pointerdown',e=>{if(!G||G.phase!=='live'||(performance.now()-G.t0)/1000<PRE)return;G.drag=true;try{gs.setPointerCapture(e.pointerId)}catch(_){ }setT(e);e.preventDefault()});
+gs.addEventListener('pointerdown',e=>{if(!G||G.phase!=='live')return;G.drag=true;try{gs.setPointerCapture(e.pointerId)}catch(_){ }setT(e);e.preventDefault()});
 gs.addEventListener('pointermove',e=>{if(G&&G.drag)setT(e)});
 const up=()=>{if(G&&G.drag){G.drag=false;commit()}};gs.addEventListener('pointerup',up);gs.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(!G||G.done||!$('#vplay').classList.contains('on'))return;
@@ -481,9 +481,9 @@ function startDec(){
     if(opts.length>1&&opts.every(o=>o.open))pick(opts).open=false;
     opp=[];
     for(const o of opts){if(o.open)continue;
-      if(o.k==='skate'){o.how='front';opp.push([me[0]+fw[0]*8+rt[0]*R(-1,1),me[1]+fw[1]*8+rt[1]*R(-1,1)])}
+      if(o.k==='skate'){o.how='front';const sd=pick([-1,1])*R(3,4);opp.push([me[0]+fw[0]*9+rt[0]*sd,me[1]+fw[1]*9+rt[1]*sd])}
       else if(o.k==='shoot'){o.how='lane';opp.push(lerp(me,o.to,R(.3,.45)))}
-      else if(Math.random()<.5){o.how='tight';const d=Math.hypot(o.to[0]-me[0],o.to[1]-me[1]);opp.push([o.to[0]+(me[0]-o.to[0])/d*3.5+R(-1,1),o.to[1]+(me[1]-o.to[1])/d*3.5])}
+      else if(Math.random()<.5){o.how='tight';const d=Math.hypot(o.to[0]-me[0],o.to[1]-me[1]),ux=(me[0]-o.to[0])/d,uy=(me[1]-o.to[1])/d,sd=pick([-1,1])*3.2;opp.push([o.to[0]+ux*2.5-uy*sd,o.to[1]+uy*2.5+ux*sd])}
       else{o.how='lane';const p=lerp(me,o.to,R(.4,.6));opp.push([p[0]+R(-1,1),p[1]+R(-1,1)])}}
     if(opts.every(o=>!o.open||opp.every(q=>segD(q,me,o.to)>5&&Math.hypot(q[0]-o.to[0],q[1]-o.to[1])>7)))break;
   }
@@ -499,8 +499,13 @@ function startDec(){
   const id=G.dc.id=Math.random();const tick=now=>{const c=G&&G.dc;if(!c||!c.live||c.id!==id)return;const t=(now-c.t0)/1000;if(t<DT){bar($('#gBar'),1-t/DT);cue($('#gCue'),'')}else{bar($('#gBar'),1-(t-DT)/OT,1);cue($('#gCue'),'Time\u2019s up! You can still choose, but no speed points.',1)}if(t>=DT+OT)return decide(-1);requestAnimationFrame(tick)};requestAnimationFrame(tick);
 }
 function pov(reveal){
-  const c=G.dc,F=150,h=10,hor=58,BK=14;
-  const P=(p,z=0)=>{const [f0,l]=c.rel(p),f=f0+BK;const ff=Math.max(f,2.5);return[clamp(160+F*l/ff,-600,920),hor+F*(h-z)/ff,ff,f]};
+  const c=G.dc,h=13,hor=40,BK=14;
+  if(!c.cam){/* aim and zoom the camera so you, every option and every defender in front of you fit on screen */
+    const pts=[c.me,...c.opts.map(o=>o.k==='shoot'?[189,42.5]:o.to),...c.opp.filter(p=>c.rel(p)[0]>-BK+3)];
+    const th=pts.map(p=>{const [f0,l]=c.rel(p);return Math.atan2(l,f0+BK)});const a=Math.min(...th),b=Math.max(...th);
+    c.cam={yaw:(a+b)/2,F:Math.min(150,112/Math.tan(clamp((b-a)/2,.15,1.2)))}}
+  const F=c.cam.F,cy=Math.cos(c.cam.yaw),sy=Math.sin(c.cam.yaw);
+  const P=(p,z=0)=>{const [f0,l0]=c.rel(p),f1=f0+BK,fr=f1*cy+l0*sy,f=fr>0?BK*Math.pow(fr/BK,.75):fr,l=(l0*cy-f1*sy)*f/(fr||1);const ff=Math.max(f,2.5);return[clamp(160+F*l/ff,-600,920),hor+F*(h-z)/ff,ff,f]};
   let s=`<svg viewBox="0 0 320 240" role="img" aria-label="Heads-up view from your eyes, looking up the ice"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6e8f2"/><stop offset="1" stop-color="#fbfdff"/></linearGradient><clipPath id="pcl"><rect width="320" height="240"/></clipPath></defs><g clip-path="url(#pcl)">`;
   s+=`<rect width="320" height="240" fill="url(#pg)"/><rect width="320" height="${hor+4}" fill="#24384a"/>`;
   for(let i=0;i<70;i++)s+=`<circle cx="${(i*47)%320}" cy="${8+((i*29)%(hor-10))}" r="2.2" fill="${['#c8102e','#e6eff5','#f2b705','#5b8ff0','#9db3c2'][i%5]}" opacity=".55"/>`;
@@ -517,7 +522,7 @@ function pov(reveal){
   quads.sort((a,b)=>b[0]-a[0]).forEach(q=>s+=q[1]);
   const items=[];
   const N=P([189,42.5]);if(N[3]>3){const a=P([189,39.5]),b=P([189,45.5]),a4=P([189,39.5],4),b4=P([189,45.5],4);items.push([N[2]+.1,`<polygon points="${a[0]},${a[1]} ${b[0]},${b[1]} ${b4[0]},${b4[1]} ${a4[0]},${a4[1]}" fill="rgba(255,255,255,.75)" stroke="#c8102e" stroke-width="${Math.max(1.5,F/N[2]*.25)}"/>`])}
-  const fig=(p,col,lab,goal,ring)=>{const [X,Y,ff,f]=P(p);if(f<2.5)return;const k=4+F/ff*.6,w=goal?3:2.2;
+  const fig=(p,col,lab,goal,ring)=>{const [X,Y,ff,f]=P(p);if(f<2.5)return;const k=5+F/ff*.55,w=goal?3:2.2;
     let g=`<ellipse cx="${X}" cy="${Y}" rx="${1.4*k}" ry="${.35*k}" fill="rgba(0,0,0,.18)"/>`;
     g+=`<rect x="${X-.65*k}" y="${Y-2.4*k}" width="${.5*k}" height="${2.4*k}" rx="${.2*k}" fill="${goal?'#fff':'#1b2733'}"/><rect x="${X+.15*k}" y="${Y-2.4*k}" width="${.5*k}" height="${2.4*k}" rx="${.2*k}" fill="${goal?'#fff':'#1b2733'}"/>`;
     g+=`<line x1="${X+.9*k}" y1="${Y-3.1*k}" x2="${X+1.5*k}" y2="${Y-.1*k}" stroke="#7a4b21" stroke-width="${.22*k}" stroke-linecap="round"/><line x1="${X+1.5*k}" y1="${Y-.1*k}" x2="${X+2.3*k}" y2="${Y-.1*k}" stroke="#222" stroke-width="${.25*k}" stroke-linecap="round"/>`;
@@ -526,20 +531,21 @@ function pov(reveal){
     if(lab)g+=`<text x="${X}" y="${Y-3.15*k}" font-size="${.95*k}" text-anchor="middle" font-family="Saira Condensed" font-weight="800" fill="#fff">${esc(lab)}</text>`;
     items.push([ff,g])};
   for(const r in c.mates){const o=c.opts.find(o=>o.k===r);fig(c.mates[r],'#1d4fb8',r,0,reveal&&o?(o.open?'#1fbf5f':'#ff4d5e'):(o?'#f2b705':''))}
-  c.opp.forEach(p=>fig(p,'#c8102e',''));
-  if(c.act==='shoot')fig([187,42.5],'#c8102e','G',1);
-  fig(c.me,'#1d4fb8',G.role,0,'#f2b705');const M=P(c.me),mk=4+F/M[2]*.6;
+  const obs=[];const box=p=>{const [X,Y,ff,f]=P(p);if(f<2.5)return;const k=5+F/ff*.55;obs.push([X-1.3*k,Y-6*k,X+1.3*k,Y])};
+  c.opp.forEach(p=>{fig(p,'#c8102e','');box(p)});
+  if(c.act==='shoot'){fig([187,42.5],'#c8102e','G',1);box([187,42.5])}
+  fig(c.me,'#1d4fb8',G.role,0,'#f2b705');const M=P(c.me),mk=5+F/M[2]*.55;
   items.sort((a,b)=>b[0]-a[0]);
-  let lanes='',tags='',hits='';const placed=[];const tagP=(x,y,l,col,sel)=>{const w=String(l).length*8+18;for(let n=0;n<4;n++){if(!placed.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+4&&Math.abs(q[1]-y)<24))break;y-=26}placed.push([x,y,w]);return[y,tag(x,y,l,col,sel)]};
+  let lanes='',tags='',hits='';const placed=[];const tagP=(x,y,l,col,sel)=>{const w=String(l).length*8+18;const x0=x,y0=y;let best=null;for(const d of [0,-24,-48,24,-72]){for(const dx of [0,-34,34,-60,60]){const X=clamp(x0+dx,w/2+2,318-w/2),Y=clamp(y0+d,14,226);const hitT=placed.some(q=>Math.abs(q[0]-X)<(q[2]+w)/2+4&&Math.abs(q[1]-Y)<24),hitO=obs.some(b=>X+w/2>b[0]&&X-w/2<b[2]&&Y+11>b[1]&&Y-11<b[3]);const cost=(hitT?1000:0)+(hitO?100:0)+Math.abs(d)+Math.abs(dx)*1.2;if(!best||cost<best[0])best=[cost,X,Y]}}x=best[1];y=best[2];placed.push([x,y,w]);return[y,tag(x,y,l,col,sel),x]};
   for(const o of c.opts){
     const col=reveal?(o.open?'#1fbf5f':'#ff4d5e'):'#f2b705';
     const oi=c.opts.indexOf(o),sel=reveal&&oi===c.ch,lab=esc(o.label);
     if(o.k==='skate'){const A=P(o.to);lanes+=`<line x1="${M[0]}" y1="${M[1]}" x2="${A[0]}" y2="${A[1]}" stroke="${col}" stroke-width="5" stroke-dasharray="9 6"/><path d="M${A[0]-10} ${A[1]+8} L${A[0]} ${A[1]-8} L${A[0]+10} ${A[1]+8}Z" fill="${col}"/>`;tags+=tagP(A[0],A[1]-20,o.tag,col,sel)[1];
       if(!reveal)hits+=`<g class="hit" data-i="${oi}" role="button" tabindex="0" aria-label="${lab}"><circle cx="${A[0]}" cy="${(A[1]+M[1])/2-10}" r="${Math.max(26,(M[1]-A[1])/2+10)}"/></g>`;continue}
-    const T=o.k==='shoot'?P([189,42.5],1.5):P(o.to);if(T[3]<2.5)continue;const k=4+F/T[2]*.6,tx_=clamp(T[0],22,298),ty=Math.max(14,T[1]-(o.k==='shoot'?4*F/T[2]+12:6.6*k));
+    const T=o.k==='shoot'?P([189,42.5],1.5):P(o.to);if(T[3]<2.5)continue;const k=5+F/T[2]*.55,tx_=clamp(T[0],22,298),ty=Math.max(14,T[1]-(o.k==='shoot'?4*F/T[2]+12:6*k+12));
     lanes+=`<line x1="${M[0]+1.9*mk}" y1="${M[1]}" x2="${T[0]}" y2="${T[1]}" stroke="${col}" stroke-width="3.5" stroke-dasharray="8 6"/>`;
-    const tp=tagP(tx_,ty,o.tag,col,sel);tags+=tp[1];
-    if(!reveal)hits+=`<g class="hit" data-i="${oi}" role="button" tabindex="0" aria-label="${lab}"><circle cx="${T[0]}" cy="${T[1]-3*k}" r="${Math.max(20,3.4*k)}"/><circle cx="${tx_}" cy="${tp[0]}" r="18"/></g>`}
+    const tp=tagP(tx_,ty,o.tag,col,sel);if(Math.abs(tp[2]-tx_)>8||tp[0]>ty+8)tags=`<line x1="${tp[2]}" y1="${tp[0]}" x2="${T[0]}" y2="${T[1]-(o.k==='shoot'?2*F/T[2]:5*k)}" stroke="#0b1720" stroke-width="1.5"/>`+tags;tags+=tp[1];
+    if(!reveal)hits+=`<g class="hit" data-i="${oi}" role="button" tabindex="0" aria-label="${lab}"><circle cx="${T[0]}" cy="${T[1]-3*k}" r="${Math.max(20,3.4*k)}"/><circle cx="${tp[2]}" cy="${tp[0]}" r="18"/></g>`}
   s+=lanes+items.map(i=>i[1]).join('')+tags+hits;
   s+=`<ellipse cx="${M[0]+1.9*mk}" cy="${M[1]}" rx="${.6*mk}" ry="${.25*mk}" fill="#111"/>`;
   if(reveal)s+=`<rect x="8" y="8" width="132" height="24" rx="12" fill="rgba(11,23,32,.75)"/><circle cx="22" cy="20" r="5" fill="#1fbf5f"/><text x="31" y="25" font-size="13" font-family="Barlow" font-weight="700" fill="#fff">open</text><circle cx="78" cy="20" r="5" fill="#ff4d5e"/><text x="87" y="25" font-size="13" font-family="Barlow" font-weight="700" fill="#fff">covered</text>`;
