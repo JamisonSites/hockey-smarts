@@ -53,6 +53,7 @@ td small{display:block;color:var(--mut)}
 .hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .rp{background:#1d4fb8;color:#fff;border:3px solid var(--gold);border-radius:99px;padding:0 10px;font-family:"Saira Condensed";font-weight:800;font-size:20px}
 .hud .disp{font-size:22px}.score{font-family:"Saira Condensed";font-weight:800;font-size:24px;white-space:nowrap}
+.cue{font-weight:700;color:var(--mut);margin:0 0 4px;min-height:1.4em;font-size:14px}.cue.ot{color:var(--bad)}.tbar i.ot{background:var(--bad)}
 .tbar{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.tbar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left}
 .say{font-weight:700;font-size:19px;margin:6px 0 10px;min-height:1.6em}
 .stage{position:relative;background:#cfe0ea;border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -80,7 +81,7 @@ footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px) 40px;color:var(
 @media(max-height:500px) and (orientation:landscape){.top{position:static}.hud .disp{font-size:18px}.say{font-size:16px;margin:2px 0 6px;min-height:0}.tbar{margin:4px 0}#gs{max-height:calc(100svh - 108px)}#vplay{padding-top:8px;scroll-margin-top:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<header class="top"><div class="in"><button class="brand" id="toHome">HOCKEY SMARTS</button><span class="pill">12U</span><span class="sp"></span><span class="chip" id="hName"></span><button class="sb" id="hTot" aria-haspopup="dialog" title="My best scores and score code">0</button></div></header>
+<header class="top"><div class="in"><button class="brand" id="toHome">HOCKEY SMARTS</button><span class="sp"></span><span class="chip" id="hName"></span><button class="sb" id="hTot" aria-haspopup="dialog" title="My best scores and score code">0</button></div></header>
 
 <main>
 <div id="vhome" class="view on">
@@ -120,7 +121,7 @@ footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px) 40px;color:var(
 </section>
 
 <section class="band">
-  <h2>12U rule sheet</h2>
+  <h2>Youth rule sheet</h2>
   <div class="rules">
     <div class="card"><h3>Offside</h3><ul>
       <li>You're offside if <b>both skates</b> are completely over the attacking blue line before the puck is completely over it.</li>
@@ -132,7 +133,7 @@ footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px) 40px;color:var(
       <li>Shooting the puck from your side of the center red line all the way across the other team's goal line, with nobody touching it, is icing.</li>
       <li>A puck sitting <b>on</b> the red line still counts as your side.</li>
       <li>USA Hockey uses no-touch icing: the whistle goes as soon as it crosses.</li>
-      <li>At 12U, a team killing a penalty can still be called for icing.</li>
+      <li>At 14U and younger, a team killing a penalty can still be called for icing.</li>
       <li>No icing if it goes in the net, the goalie plays it, it touches an opponent, or an opponent could have played it.</li>
       <li>The faceoff goes back to the icing team's defensive zone.</li></ul></div>
   </div>
@@ -153,7 +154,7 @@ footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px) 40px;color:var(
 
 <section id="vplay" class="view band">
   <div class="hud"><span class="rp" id="gRole">C</span><b class="disp" id="gTitle"></b><span class="sp"></span><span class="score" id="gLives" title="Pucks left" hidden></span><span class="score">Score <span id="gScore">0</span></span><button class="b2" id="gQuit">Quit</button></div>
-  <div class="tbar"><i id="gBar"></i></div>
+  <div class="tbar"><i id="gBar"></i></div><p class="cue" id="gCue" aria-live="polite"></p>
   <p class="say" id="gSay" aria-live="polite"></p>
   <div class="stage" id="gStage"><svg id="gs" viewBox="-4 -4 208 93" tabindex="0" aria-label="Rink. Tap where you want to skate."><defs><clipPath id="rc2"><rect x="0" y="0" width="200" height="85" rx="28"/></clipPath></defs><g id="gRink"></g><g id="gZ"></g><g id="gTk"></g></svg></div>
   <div class="legend"><span><i style="background:#1d4fb8;box-shadow:0 0 0 2px var(--gold)"></i>You. After you pick, your ring turns <b style="color:var(--ok)">green</b> for a bullseye, <b style="color:#b98500">yellow</b> for close, <b style="color:var(--bad)">red</b> for missed</span><span><i style="background:#1d4fb8"></i>Teammates</span><span><i style="background:#c8102e"></i>Opponents</span><span>Tap your spot to lock it in. You can drag first; letting go locks it. On a computer: arrow keys, then Enter.</span></div>
@@ -164,7 +165,7 @@ footer{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px) 40px;color:var(
 
 <section id="vdrill" class="view band">
   <div class="hud"><b class="disp" id="dTitle"></b><span class="sp"></span><span class="score">Score <span id="dScoreNow">0</span></span><button class="b2" id="dQuit">Quit</button></div>
-  <div class="tbar"><i id="dBar"></i></div>
+  <div class="tbar"><i id="dBar"></i></div><p class="cue" id="dCue" aria-live="polite"></p>
   <div id="dstage"></div>
   <p class="q" id="dq"></p>
   <div class="ans" id="dans"></div>
@@ -222,7 +223,7 @@ const tokS=(x,y,fill,label,r=3.3,ring)=>`<g class="tk" transform="translate(${x}
 
 /* ---------- situations (we defend the left net, attack right; y small = our left side) ---------- */
 const SIT={
-FO:{t:'Opening faceoff',end:'F',say:'Center ice faceoff. Get lined up in your spot!',puck:[],
+FO:{t:'Opening faceoff',end:'F',say:'Center ice faceoff. Get lined up in your spot!',puck:[[100,42.5]],
  opp:[[103,42.5],[106,27],[106,58],[118,31],[118,54]],
  mates:{C:[97,42.5],LW:[95,28],RW:[95,57],LD:[82,32],RD:[82,53]},r:{C:4,LW:6,RW:6},alt:{},
  tip:{C:'Centers take the draw right on the dot. Stick down, eyes on the puck.',LW:'Wings line up beside the circle on our side, ready to jump on a loose puck.',RW:'Wings line up beside the circle on our side, ready to jump on a loose puck.',LD:'Defense sets up a few strides back on its own side, ready if they win the draw.',RD:'Defense sets up a few strides back on its own side, ready if they win the draw.'}},
@@ -330,7 +331,9 @@ function coach(s,role,me,m){
 }
 
 /* ---------- game ---------- */
-const W=10,SPD=30;
+const W=15,SPD=30,PRE=3.4,OT=5;
+const bar=(el,f,ot)=>{el.style.transform=`scaleX(${clamp(f,0,1)})`;el.classList.toggle('ot',!!ot)};
+const cue=(el,t,ot)=>{if(el.textContent!==t)el.textContent=t;el.classList.toggle('ot',!!ot)};
 let G=null;
 const gs=$('#gs');
 function toScr(p){return G&&G.port?[p[1],200-p[0]]:[p[0],p[1]]}
@@ -361,9 +364,10 @@ function startGame(role,mode='play'){
 }
 function nextSit(){
   G.i++;if(!G.sits[G.i]&&G.mode==='cont'&&G.lives>0)G.sits.push(genNext());const s=G.sits[G.i];if(!s||(G.mode==='cont'&&G.lives<=0))return endGame();
-  G.s=s;G.t0=performance.now();G.phase='live';G.pick=null;{const c=G.el.me.querySelector('circle');c.setAttribute('stroke','#f2b705');c.setAttribute('stroke-width','1.2')}
+  G.s=s;G.t0=performance.now();G.phase='live';G.pick=null;G.nopick=false;{const c=G.el.me.querySelector('circle');c.setAttribute('stroke','#f2b705');c.setAttribute('stroke-width','1.2')}
   G.fromM={};for(const r of ROLES)if(r!==G.role)G.fromM[r]=G.p[r].slice();
   G.fromO=G.p.o.map(a=>a.slice());G.toO=s.opp.map(([x,y])=>[x+R(-1.5,1.5),y+R(-1.5,1.5)]);
+  if(s.key==='FO')G.p.puck=[100,42.5];
   G.path=[G.p.puck.slice(),...s.puck];G.tgt=G.p.me.slice();
   {const xs=[...G.path.map(p=>p[0]),...s.opp.map(p=>p[0]),...ROLES.filter(r=>r!==G.role).map(r=>s.mates[r][0]),G.p.me[0]];const a=Math.min(...xs)-8,b=Math.max(...xs)+8;G.camL=clamp(b-a,124,208);G.camC=clamp((a+b)/2,G.camL/2-4,204-G.camL/2)}
   $('#gZ').innerHTML='';$('#gRes').hidden=true;$('#gDec').hidden=true;$('#gStage').hidden=false;$('.legend').hidden=false;
@@ -389,7 +393,11 @@ function step(now){
     const gx=G.port?-Y:X,gy=G.port?X:Y;G.tgt=[clamp(me[0]+gx*6,3,197),clamp(me[1]+gy*6,3,82)];
   }
   const d=Math.hypot(G.tgt[0]-me[0],G.tgt[1]-me[1]);if(d>.05){const k=Math.min(1,SPD*dt/d);me[0]+=(G.tgt[0]-me[0])*k;me[1]+=(G.tgt[1]-me[1])*k}
-  if(G.phase==='live'){$('#gBar').style.transform=`scaleX(${Math.max(0,1-t/W)})`;if(t>=W){G.pick=me.slice();G.ct=W;judge()}}
+  if(G.phase==='live'){const tt=t-PRE;
+    if(tt<0){bar($('#gBar'),1);cue($('#gCue'),'Watch the play\u2026')}
+    else if(tt<W){bar($('#gBar'),1-tt/W);cue($('#gCue'),'Go! Tap your spot.')}
+    else if(tt<W+OT){bar($('#gBar'),1-(tt-W)/OT,1);cue($('#gCue'),'Time\u2019s up! Pick now for spot points only.',1)}
+    else{G.pick=null;G.nopick=true;G.ct=tt;judge()}}
   G.p.ga=[12.5,42.5+clamp((G.p.puck[1]-42.5)*.1,-3,3)];G.p.gb=[187.5,G.p.ga[1]];
   draw(dt);requestAnimationFrame(step);
 }
@@ -408,12 +416,15 @@ function judge(){
   G.phase='judge';const s=G.s,zs=zonesOf(s,G.role),me=G.pick||G.p.me.slice();G.tgt=me.slice();
   let b={pts:0,i:-1,inside:false};
   zs.forEach((z,i)=>{const d=Math.hypot(me[0]-z[0],me[1]-z[1]),rg=ringOf(d,z[2]);const p=rg<3?z[3]*RINGV[rg]:z[3]*.6*Math.max(0,1-(d-z[2])/12);if(p>b.pts)b={pts:Math.round(p),i,inside:rg<3,ring:rg}});
-  const time=b.inside?Math.round(60*clamp(1-(G.ct-2.5)/(W-2.5),0,1)):0;
-  const off=!!(s.offside&&G.role!==s.carrier&&me[0]>127);
+  if(G.nopick)b={pts:0,i:-1,inside:false};
+  const time=b.inside&&G.ct<=W?Math.round(60*clamp(1-(G.ct-2.5)/(W-2.5),0,1)):0;
+  const off=!G.nopick&&!!(s.offside&&G.role!==s.carrier&&me[0]>127);
   let st=0;if(!off&&b.inside){G.streak++;st=Math.min(G.streak-1,3)*10}else G.streak=0;
   const tot=off?0:b.pts+time+st;G.score+=tot;$('#gScore').textContent=G.score;
   let grade,why;
-  if(off){grade='Offside!';why='You crossed their blue line before the puck did. Let the puck carrier go in first, then attack.'}
+  if(G.nopick){grade='No pick';why='Time ran out before you picked a spot. Watch the play, then tap where you need to be.'}
+  else if(off){grade='Offside!';why='You crossed their blue line before the puck did. Let the puck carrier go in first, then attack.'}
+  else if(b.inside&&G.ct>W){grade=b.ring===0?'Bullseye, but late':'On the target, but late';why='Good spot! You picked after the clock ran out, so no speed points this time.'}
   else if(b.inside&&b.i===0&&b.ring===0){grade=time>=45?'Bullseye!':'Bullseye, keep skating hard';why=time>=45?'Dead center of the best spot, and you got there fast.':'Dead center of the best spot. Get there quicker next time for more points.'}
   else if(b.inside&&b.i===0){grade=b.ring===1?'Right spot!':'On the target';why=`You’re in the right area. The closer you get to the middle of the bullseye, the more points.${time<45?' Getting there faster adds points too.':''}`}
   else if(b.inside){grade='Good read';why='That spot works too. The gold bullseye shows the best spot.'}
@@ -424,7 +435,7 @@ function judge(){
   if(off||!b.inside)loseLife();
   $('#gNext').textContent=s.dec&&G.lives>0?'The puck comes to you!':nextLabel();
   const ringC=off||!b.inside?'#e5243b':b.ring===0?'#1fbf5f':'#f2b705';G.el.me.querySelector('circle').setAttribute('stroke',ringC);G.el.me.querySelector('circle').setAttribute('stroke-width','1.6');
-  drawZones();$('#gBar').style.transform='scaleX(0)';
+  cue($('#gCue'),'');drawZones();bar($('#gBar'),0);
   res.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});
 }
 function genNext(){const prev=G.sits[G.i-1];if(G.goal){G.goal=false;return inst('FO',G.m)}
@@ -433,13 +444,13 @@ function showLives(){$('#gLives').textContent='Pucks '+'\u25cf'.repeat(Math.max(
 function loseLife(){if(G.mode!=='cont')return;G.lives--;showLives()}
 function nextLabel(){return G.mode==='cont'?(G.lives>0?'Next play':'See my score'):G.i+1>=G.sits.length?'See my score':'Next play'}
 function endGame(){G.done=true;finish(G.mode,G.score)}
-function commit(){if(!G||G.phase!=='live')return;G.pick=G.tgt.slice();G.p.me=G.pick.slice();G.ct=(performance.now()-G.t0)/1000;judge()}
+function commit(){if(!G||G.phase!=='live')return;const tt=(performance.now()-G.t0)/1000-PRE;if(tt<0)return;G.pick=G.tgt.slice();G.p.me=G.pick.slice();G.ct=tt;judge()}
 function setT(e){
-  if(!G||G.phase!=='live')return;const pt=gs.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  if(!G||G.phase!=='live'||(performance.now()-G.t0)/1000<PRE)return;const pt=gs.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
   const q=pt.matrixTransform(gs.getScreenCTM().inverse());const g=G.port?[200-q.y,q.x]:[q.x,q.y];
   G.tgt=[clamp(g[0],3,197),clamp(g[1],3,82)];
 }
-gs.addEventListener('pointerdown',e=>{if(!G)return;G.drag=true;try{gs.setPointerCapture(e.pointerId)}catch(_){ }setT(e);e.preventDefault()});
+gs.addEventListener('pointerdown',e=>{if(!G||G.phase!=='live'||(performance.now()-G.t0)/1000<PRE)return;G.drag=true;try{gs.setPointerCapture(e.pointerId)}catch(_){ }setT(e);e.preventDefault()});
 gs.addEventListener('pointermove',e=>{if(G&&G.drag)setT(e)});
 const up=()=>{if(G&&G.drag){G.drag=false;commit()}};gs.addEventListener('pointerup',up);gs.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(!G||G.done||!$('#vplay').classList.contains('on'))return;
@@ -452,7 +463,7 @@ $('#gNext').onclick=()=>{if(!G||G.phase!=='judge')return;if(G.mode==='cont'&&G.l
 $('#gQuit').onclick=()=>{if(G&&G.mode==='cont'&&!G.done)return endGame();if(G)G.done=true;goHome()};
 
 /* ---------- puck decisions (heads-up view) ---------- */
-const DT=14;
+const DT=19;
 const segD=(p,a,b)=>{const vx=b[0]-a[0],vy=b[1]-a[1],L=vx*vx+vy*vy||1;const t=clamp(((p[0]-a[0])*vx+(p[1]-a[1])*vy)/L,0,1);return Math.hypot(p[0]-a[0]-vx*t,p[1]-a[1]-vy*t)};
 function startDec(){
   const s=G.s,dc=s.dec,me=zonesOf(s,G.role)[0].slice(0,2),net=[189,42.5];
@@ -485,7 +496,7 @@ function startDec(){
   $('#dcPov').innerHTML=pov(false);
   $('#dcQ').textContent=dc.act==='shoot'?'Tap a teammate to pass or tap the net to shoot.':'Tap a teammate to pass or tap the arrow to skate it.';
   $('#gDec').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});
-  const id=G.dc.id=Math.random();const tick=now=>{const c=G&&G.dc;if(!c||!c.live||c.id!==id)return;const t=(now-c.t0)/1000;$('#gBar').style.transform=`scaleX(${Math.max(0,1-t/DT)})`;if(t>=DT)return decide(-1);requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const id=G.dc.id=Math.random();const tick=now=>{const c=G&&G.dc;if(!c||!c.live||c.id!==id)return;const t=(now-c.t0)/1000;if(t<DT){bar($('#gBar'),1-t/DT);cue($('#gCue'),'')}else{bar($('#gBar'),1-(t-DT)/OT,1);cue($('#gCue'),'Time\u2019s up! You can still choose, but no speed points.',1)}if(t>=DT+OT)return decide(-1);requestAnimationFrame(tick)};requestAnimationFrame(tick);
 }
 function pov(reveal){
   const c=G.dc,F=150,h=10,hor=58,BK=14;
@@ -556,7 +567,7 @@ function decide(i){
   $('#dcPov').innerHTML=pov(true);
   $('#dcGrade').textContent=grade;$('#dcPts').textContent='+'+pts;$('#dcWhy').textContent=why;
   const fb=$('#dcFb');fb.className='card res '+(pts>=100?'good':'miss');fb.hidden=false;
-  $('#dcNext').textContent=nextLabel();$('#gBar').style.transform='scaleX(0)';
+  $('#dcNext').textContent=nextLabel();bar($('#gBar'),0);cue($('#gCue'),'');
   fb.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});
 }
 $('#dcPov').addEventListener('click',e=>{const h=e.target.closest('.hit');if(h)decide(+h.dataset.i)});
@@ -592,7 +603,7 @@ function genOff(){
   ()=>{const k=num();return{q:`The puck just crossed the blue line. Is #${k} offside?`,svg:cam(R(94,103),R(172,210),R(171,178),{n:k}),opts:O2,ans:1,why:'One skate is still back in the neutral zone. You’re only offside when both skates are completely over.'}},
   ()=>{const k=num();return{q:`#${k} is carrying the puck. Their skates crossed the line before the puck did. Offside?`,svg:cam(R(174,180),R(186,196),R(170,172),{n:k,stick:1}),opts:O2,ans:1,why:'A player carrying the puck can’t be offside on their own carry, even if their skates cross first.'}},
   ()=>{const k=num();return{q:`The puck is sitting on the blue line. #${k} is already inside the zone. Is it offside yet?`,svg:cam(R(178,215),R(178,215),R(146,154),{n:k}),opts:['Offside!','Not yet, play on'],ans:1,why:`Not yet! The puck has to be completely over the line. If it goes in while #${k} is still inside, then it’s offside.`}},
-  ()=>{const k=num();return{q:`At 12U: #${k} was offside, then skated back to touch the blue line. What’s the call?`,svg:cam(R(185,205),R(195,215),R(171,176),{n:k,back:1}),opts:['Whistle, offside','Play on, they tagged up'],ans:0,why:'USA Hockey blows the whistle right away at 14U and younger. There’s no tag-up at our level.'}},
+  ()=>{const k=num();return{q:`Youth hockey (14U and younger): #${k} was offside, then skated back to touch the blue line. What’s the call?`,svg:cam(R(185,205),R(195,215),R(171,176),{n:k,back:1}),opts:['Whistle, offside','Play on, they tagged up'],ans:0,why:'USA Hockey blows the whistle right away at 14U and younger. There’s no tag-up at our level.'}},
   ()=>({q:'After an offside whistle, where is the faceoff?',opts:['In the neutral zone, just outside the blue line','In the attacking zone','In front of our own net'],mix:1,ans:0,why:'Offside faceoffs happen in the neutral zone, usually at a dot just outside the blue line.'})];
   return shuf(c).map(f=>f());
 }
@@ -601,7 +612,7 @@ function genIce(){
   const c=[
   ()=>({q:'We shoot it hard from our own end. Nobody touches it and it crosses their goal line.',svg:iceSvg({f:own(),to:end()}),opts:I3,ans:0,why:'Shot from our side of the center red line and it crossed their goal line untouched. Icing! The faceoff comes back to our zone.'}),
   ()=>({q:'We shoot it from past the center red line and it slides across their goal line.',svg:iceSvg({f:[R(108,150),R(14,71)],to:end()}),opts:I3,ans:1,why:'It was shot from their side of the center red line, so it can’t be icing.'}),
-  ()=>({q:'We’re killing a penalty. We fire it all the way down from our own end and nobody touches it.',svg:iceSvg({f:own(),to:end()}),opts:I3,ans:0,why:'At 12U a shorthanded team can still be called for icing. Older levels (15O and up) let the penalty-killing team ice it.'}),
+  ()=>({q:'We’re killing a penalty. We fire it all the way down from our own end and nobody touches it.',svg:iceSvg({f:own(),to:end()}),opts:I3,ans:0,why:'At 14U and younger a shorthanded team can still be called for icing. Older levels (15O and up) let the penalty-killing team ice it.'}),
   ()=>({q:'Their goalie is pulled for an extra skater. We shoot from our own end and it slides into their empty net.',svg:iceSvg({f:own(),to:[190,42.5],noG:1,ex:[[160,30]]}),opts:I3,ans:2,why:'If it goes in, it’s a goal! No icing when the puck goes in the net.'}),
   ()=>{const y=R(30,55);return{q:'We shoot from our own end. Their goalie comes out and plays the puck before it crosses the goal line.',svg:iceSvg({f:own(),to:[183,y],gx:183,gy:y}),opts:I3,ans:1,why:'The goalie played the puck, so there’s no icing.'}},
   ()=>{const f=own(),t=end();return{q:'We shoot from our own end. One of their players could easily have played the puck but let it slide by.',svg:iceSvg({f,to:t,ex:[[(f[0]+t[0])/2+4,(f[1]+t[1])/2+4]]}),opts:I3,ans:1,why:'If the linesman thinks an opponent could have played it before the goal line, icing is waved off. You can’t just let it go by.'}},
@@ -621,7 +632,7 @@ const SK=[
 ['The other team just got the puck. What should forwards do?','Skate hard back and pick up a player to cover',['Coast and wait at center ice','Head to the bench right away'],'That’s backchecking. Hustle back and stay between your player and our net.'],
 ['A defender is right next to you. How do you protect the puck?','Keep your body between the defender and the puck',['Hold the puck out in front of you','Stop and wait for help'],'Use your body as a shield and keep the puck on your far side.'],
 ['Why use a saucer pass?','To get the puck over a stick lying on the ice',['To make the puck go faster along the ice','To pass to yourself off the boards'],'A saucer pass floats over sticks and lands flat for your teammate.'],
-['At 12U, is body checking allowed?','No, but legal body contact like angling is',['Yes, any time','Only in the corners'],'USA Hockey starts body checking at 14U. At 12U you learn body contact: angling and holding your position.'],
+['At 12U and younger, is body checking allowed?','No, but legal body contact like angling is',['Yes, any time','Only in the corners'],'USA Hockey starts body checking at 14U. Before that you learn body contact: angling and holding your position.'],
 ['As a D skating backward against a puck carrier, you should...','Stay between them and the net with a stick length or two of space',['Rush up and try to steal it every time','Turn around and race them to the net'],'Good gap control keeps you between the attacker and the net and forces them wide.'],
 ['Where should you shoot to score more often?','Where the goalie isn’t, like the corners or low',['Right at the goalie’s chest','Always as high as you can'],'Pick a spot. Low shots also make rebounds for your teammates.'],
 ['You’re racing for a puck near the boards. What keeps you safe?','Head up and stay square to the boards',['Turn your back to the play','Look down at the puck the whole time'],'Heads up near the boards. And never hit someone from behind.'],
@@ -629,7 +640,7 @@ const SK=[
 ['How can you help a teammate who has the puck?','Get to open ice where they can pass to you',['Skate right next to them','Stand still behind them'],'Find space where they can see you, with your stick on the ice ready for the pass.'],
 ['How long should your stick be when you stand in skates?','Somewhere between your chin and your nose',['Up past your forehead','Down at your belly button'],'That’s a good starting length. A little shorter helps with stickhandling.']];
 const genSkl=()=>shuf(SK).slice(0,8).map(([q,a,w,why])=>({q,opts:[a,...w],ans:0,mix:1,why}));
-let D=null;const TL=20;
+let D=null;const TL=25;
 function startDrill(k){D={k,rounds:k==='off'?genOff():k==='ice'?genIce():genSkl(),i:-1,score:0,streak:0};$('#dScoreNow').textContent='0';show('vdrill');nextRound()}
 function nextRound(){
   D.i++;const r=D.rounds[D.i];if(!r){D.done=true;return finish(D.k,D.score)}
@@ -638,7 +649,7 @@ function nextRound(){
   let order=r.opts.map((o,i)=>i);if(r.mix)order=shuf(order);
   $('#dans').innerHTML=order.map(i=>`<button data-i="${i}">${esc(r.opts[i])}</button>`).join('');
   $('#dfb').hidden=true;D.t0=performance.now();D.live=true;const id=D.id=Math.random();
-  const tick=now=>{if(!D||D.id!==id||!D.live)return;const t=(now-D.t0)/1000;$('#dBar').style.transform=`scaleX(${Math.max(0,1-t/TL)})`;if(t>=TL)return choose(-1);requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const tick=now=>{if(!D||D.id!==id||!D.live)return;const t=(now-D.t0)/1000;if(t<TL){bar($('#dBar'),1-t/TL);cue($('#dCue'),'')}else{bar($('#dBar'),1-(t-TL)/OT,1);cue($('#dCue'),'Time\u2019s up! You can still answer, but no speed points.',1)}if(t>=TL+OT)return choose(-1);requestAnimationFrame(tick)};requestAnimationFrame(tick);
 }
 function choose(i){
   if(!D||!D.live)return;D.live=false;const r=D.rounds[D.i],t=(performance.now()-D.t0)/1000,ok=i===r.ans;
@@ -646,7 +657,7 @@ function choose(i){
   D.score+=pts;$('#dScoreNow').textContent=D.score;
   for(const b of $('#dans').children){b.disabled=true;const bi=+b.dataset.i;if(bi===r.ans)b.classList.add('right');else if(bi===i)b.classList.add('wrong')}
   $('#dGrade').textContent=ok?'Correct!':i<0?'Time’s up':'Not quite';$('#dPts').textContent='+'+pts;$('#dWhy').textContent=r.why;
-  const fb=$('#dfb');fb.className='card res '+(ok?'good':'miss');fb.hidden=false;
+  bar($('#dBar'),0);cue($('#dCue'),'');const fb=$('#dfb');fb.className='card res '+(ok?'good':'miss');fb.hidden=false;
   $('#dNext').textContent=D.i+1>=D.rounds.length?'See my score':'Next';fb.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});
 }
 $('#dans').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.i)});
