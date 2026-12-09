@@ -300,7 +300,7 @@ const mapK=(o,f)=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[sw(k),f
 const mir=s=>({...s,puck:s.puck.map(mirP),opp:s.opp.map(mirP),mates:mapK(s.mates,mirP),alt:mapK(s.alt,a=>a.map(mirP)),r:mapK(s.r,v=>v),tip:mapK(s.tip,v=>v),carrier:s.carrier&&sw(s.carrier),dec:s.dec&&{...s.dec,m:s.dec.m&&mapK(s.dec.m,mirP)}});
 const inst=(it,m)=>{const [k,f,ov]=Array.isArray(it)?it:[it,0,null];const mm=m!==!!f;const b={...SIT[k],...(ov||{})};const x=mm?mir(b):b;x.m=mm;x.key=k;return x};
 const tx=(str,m)=>str.replace(/\{(\w+)\}/g,(_,k)=>k==='L'?(m?'right':'left'):k==='R'?(m?'left':'right'):RN[m?sw(k):k].toLowerCase());
-const zonesOf=(s,role)=>[[...s.mates[role],((s.r&&s.r[role])||8)*1.5,100],...((s.alt&&s.alt[role])||[]).map(([x,y,v])=>[x,y,12,v])];
+const zonesOf=(s,role)=>[[...s.mates[role],((s.r&&s.r[role])||8)*1.5,100]];
 const ringOf=(d,r)=>d<=r/3?0:d<=r*2/3?1:d<=r?2:3;const RINGV=[1,.8,.6];
 
 /* coaching when the spot is wrong */
