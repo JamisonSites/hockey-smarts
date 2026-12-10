@@ -343,7 +343,12 @@ function setOrient(){
   if(!G.port)gs.setAttribute('viewBox','-4 -4 208 93');
   if(G.phase==='judge')drawZones();
 }
-function startGame(role,mode='play'){
+/* ---------- view counter (GoatCounter: no cookies, no names, no scores; only on the GitHub page) ---------- */
+const GC_CODE='';
+const gcOn=!!GC_CODE&&/\.github\.io$/.test(location.hostname);
+if(gcOn){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=`https://${GC_CODE}.goatcounter.com/count`;document.head.appendChild(sc)}
+const gcEvent=name=>{if(!gcOn)return;let n=0;const go=()=>{if(window.goatcounter&&window.goatcounter.count){try{window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}else if(n++<20)setTimeout(go,500)};go()};
+function startGame(role,mode='play'){gcEvent('play-'+mode);
   const m=Math.random()<.5,list=mode==='play'?pick(PLAYS):ADV[mode].list();
   G={role,m,mode,sits:list.map(it=>inst(it,m)),i:-1,score:0,streak:0,keys:new Set(),cam:100,lives:3};
   $('#gLives').hidden=mode!=='cont';$('#gQuit').textContent=mode==='cont'?'End':'Quit';showLives();
@@ -647,7 +652,7 @@ const SK=[
 ['How long should your stick be when you stand in skates?','Somewhere between your chin and your nose',['Up past your forehead','Down at your belly button'],'That’s a good starting length. A little shorter helps with stickhandling.']];
 const genSkl=()=>shuf(SK).slice(0,8).map(([q,a,w,why])=>({q,opts:[a,...w],ans:0,mix:1,why}));
 let D=null;const TL=25;
-function startDrill(k){D={k,rounds:k==='off'?genOff():k==='ice'?genIce():genSkl(),i:-1,score:0,streak:0};$('#dScoreNow').textContent='0';show('vdrill');nextRound()}
+function startDrill(k){gcEvent('drill-'+k);D={k,rounds:k==='off'?genOff():k==='ice'?genIce():genSkl(),i:-1,score:0,streak:0};$('#dScoreNow').textContent='0';show('vdrill');nextRound()}
 function nextRound(){
   D.i++;const r=D.rounds[D.i];if(!r){D.done=true;return finish(D.k,D.score)}
   $('#dTitle').textContent=`${MODE[D.k]} · ${D.i+1} of ${D.rounds.length}`;
