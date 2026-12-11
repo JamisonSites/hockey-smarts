@@ -344,7 +344,7 @@ function setOrient(){
   if(G.phase==='judge')drawZones();
 }
 /* ---------- view counter (GoatCounter: no cookies, no names, no scores; only on the GitHub page) ---------- */
-const GC_CODE='';
+const GC_CODE='hockeysmarts';
 const gcOn=!!GC_CODE&&/\.github\.io$/.test(location.hostname);
 if(gcOn){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=`https://${GC_CODE}.goatcounter.com/count`;document.head.appendChild(sc)}
 const gcEvent=name=>{if(!gcOn)return;let n=0;const go=()=>{if(window.goatcounter&&window.goatcounter.count){try{window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}else if(n++<20)setTimeout(go,500)};go()};
